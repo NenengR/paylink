@@ -27,6 +27,7 @@ export default function SetupPage() {
   const appChain = net.chain;
   const chainMode = net.key;
   const checkoutAddress = net.checkout;
+  const paylinkAddress = net.paylink;
   const { address, isConnected, chainId, connector } = useAccount();
   const onChain = isConnected && chainId === appChain.id;
   const token = useToken();
@@ -41,6 +42,7 @@ export default function SetupPage() {
     query: { enabled: onChain && Boolean(token.address) },
   });
   const code = useBytecode({ address: checkoutAddress, chainId: appChain.id, query: { enabled: Boolean(checkoutAddress) } });
+  const paylinkCode = useBytecode({ address: paylinkAddress, chainId: appChain.id, query: { enabled: Boolean(paylinkAddress) } });
 
   // Wallets don't list tokens on custom networks by themselves. This asks the wallet to show it
   // on the network it is on now (the app's network, since the button only shows when onChain).
@@ -93,6 +95,13 @@ export default function SetupPage() {
         : code.data && code.data !== "0x"
           ? { title: "Checkout contract", status: "ok", value: short(checkoutAddress), detail: "Deployed and reachable." }
           : { title: "Checkout contract", status: "bad", value: short(checkoutAddress), detail: `No contract at this address on ${appChain.name}. Check the address in web/.env.local.` },
+    !paylinkAddress
+      ? { title: "PayLink contract", status: "warn", value: "not set", detail: "Deploy it with `forge script script/DeployPayLink.s.sol` (see the PayLink page), then set NEXT_PUBLIC_PAYLINK in web/.env.local." }
+      : paylinkCode.isLoading
+        ? { title: "PayLink contract", status: "idle", value: short(paylinkAddress), detail: "Looking it up…" }
+        : paylinkCode.data && paylinkCode.data !== "0x"
+          ? { title: "PayLink contract", status: "ok", value: short(paylinkAddress), detail: "Deployed and reachable." }
+          : { title: "PayLink contract", status: "bad", value: short(paylinkAddress), detail: `No contract at this address on ${appChain.name}. Check the address in web/.env.local.` },
   ];
 
   const passed = checks.filter((c) => c.status === "ok").length;

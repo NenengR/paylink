@@ -40,3 +40,31 @@ export const checkoutAbi = parseAbi([
   "error ZeroAmount()",
   "error ZeroAddress()",
 ]);
+
+/** ABI of contracts/src/PayLink.sol. */
+export const paylinkAbi = parseAbi([
+  "function token() view returns (address)",
+  "function createLink(address merchant, uint256 amount, uint64 expiresAt, string title) returns (bytes32)",
+  "function pay(bytes32 linkId, uint256 amount)",
+  "function payWithAuthorization(bytes32 linkId, address from, uint256 amount, uint256 validAfter, uint256 validBefore, uint8 v, bytes32 r, bytes32 s)",
+  "function cancel(bytes32 linkId)",
+  "function authorizationNonce(bytes32 linkId) view returns (bytes32)",
+  "function isPaid(bytes32 linkId) view returns (bool)",
+  "function isCancelled(bytes32 linkId) view returns (bool)",
+  "function isExpired(bytes32 linkId) view returns (bool)",
+  "function linkCount() view returns (uint256)",
+  "function linkOf(bytes32 linkId) view returns ((address creator, address merchant, uint256 amount, uint64 expiresAt, uint64 createdAt, string title, bool cancelled))",
+  "function paymentOf(bytes32 linkId) view returns ((address payer, uint64 paidAt, uint256 amount))",
+  "event LinkCreated(bytes32 indexed linkId, address indexed creator, address indexed merchant, uint256 amount, uint64 expiresAt, string title)",
+  "event Paid(bytes32 indexed linkId, address indexed payer, uint256 amount)",
+  "event LinkCancelled(bytes32 indexed linkId, address indexed creator)",
+  "error LinkNotFound(bytes32 linkId)",
+  "error AlreadyPaid(bytes32 linkId)",
+  "error LinkAlreadyCancelled(bytes32 linkId)",
+  "error LinkExpired(bytes32 linkId)",
+  "error WrongAmount(bytes32 linkId, uint256 got, uint256 expected)",
+  "error ZeroAmount()",
+  "error ZeroAddress()",
+  "error InvalidExpiry()",
+  "error NotCreatorOrMerchant(bytes32 linkId)",
+]);

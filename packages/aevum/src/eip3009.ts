@@ -38,6 +38,12 @@ export function checkoutTypedData(chainId: number, token: Address, message: Chec
   };
 }
 
+/** The same EIP-3009 message, for `PayLink.payWithAuthorization`. `to` must be the PayLink contract. */
+export type PayLinkAuthorization = CheckoutAuthorization;
+export function paylinkTypedData(chainId: number, token: Address, message: PayLinkAuthorization) {
+  return checkoutTypedData(chainId, token, message);
+}
+
 /** A signature window that is valid at once (validAfter = 0, so clock drift can't reject it) and lasts `seconds`. */
 export function authorizationWindow(seconds = 600, nowMs = Date.now()) {
   const now = BigInt(Math.floor(nowMs / 1000));

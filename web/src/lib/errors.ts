@@ -13,6 +13,12 @@ export function explain(error: unknown): string {
       const name = revert.data?.errorName;
       if (name === "AlreadyPaid") return "This order is already paid. Start a new order.";
       if (name === "ZeroAmount") return "The amount must be more than zero.";
+      if (name === "LinkNotFound") return "This payment link doesn't exist on this network. Check the link and the network.";
+      if (name === "LinkAlreadyCancelled") return "This link was cancelled. Ask the merchant for a new link.";
+      if (name === "LinkExpired") return "This link has expired. Ask the merchant for a new link.";
+      if (name === "WrongAmount") return "The amount doesn't match this link's price. Pay the exact amount shown.";
+      if (name === "NotCreatorOrMerchant") return "Only the link's creator or merchant can cancel it.";
+      if (name === "InvalidExpiry") return "The expiry must be in the future.";
       const reason = revert.reason ?? "";
       if (/invalid signature/i.test(reason)) return "The signature doesn't match this order or amount. Sign again.";
       if (/expired/i.test(reason)) return "Your signature expired before it was submitted. Nothing was charged. Sign again.";

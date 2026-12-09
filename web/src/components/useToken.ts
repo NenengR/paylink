@@ -1,22 +1,22 @@
 "use client";
 
-import { erc20Abi, TUSD8_ADDRESS } from "@aevum-kit/aevum";
-import { checkoutAbi } from "@aevum-kit/aevum";
+import { erc20Abi, paylinkAbi, TUSD8_ADDRESS } from "@aevum-kit/aevum";
 import type { Address } from "viem";
 import { useReadContract, useReadContracts } from "wagmi";
 import { useNetwork } from "@/lib/network";
 
 /**
- * The payment token. Read from Checkout.token() when a Checkout is configured (works for the
- * local MockUSD8 too); otherwise tUSD8 on Aevum.
+ * The payment token. Read from PayLink.token() when a PayLink is configured, otherwise from
+ * Checkout.token() (works for the local MockUSD8 too); otherwise tUSD8 on Aevum.
+ * PayLink and Checkout both point at the same token on any network.
  */
 export function useToken() {
   const { net } = useNetwork();
   const appChain = net.chain;
-  const checkoutAddress = net.checkout;
+  const checkoutAddress = net.paylink ?? net.checkout;
   const fromCheckout = useReadContract({
     address: checkoutAddress,
-    abi: checkoutAbi,
+    abi: paylinkAbi,
     functionName: "token",
     chainId: appChain.id,
     query: { enabled: Boolean(checkoutAddress) },
