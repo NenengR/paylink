@@ -62,13 +62,12 @@ export default function PayLinkReceiptPage() {
   return (
     <main className="shell" style={{ maxWidth: 760 }}>
       <div>
-        <p className="eyebrow">Receipt · PayLink · read from {appChain.name}</p>
         <h1>
           {link?.title ? `${link.title} ` : ""}({linkLabel(linkId as Hex)})
         </h1>
       </div>
 
-      <section className="card stack">
+      <section className="card receipt-card stack">
         {!paylinkAddress ? (
           <div className="stack">
             <span className="status-pill warn">Can&apos;t check</span>
@@ -95,8 +94,9 @@ export default function PayLinkReceiptPage() {
           </div>
         ) : (
           <>
+            <div className="receipt-perf" aria-hidden="true" />
             <div className="check-top" style={{ alignItems: "center" }}>
-              <span className="status-pill good">Paid</span>
+              <span className="paid-stamp">Paid</span>
               <span className="fine">{new Date(Number(p!.paidAt) * 1000).toLocaleString()}</span>
             </div>
             <div className="receipt-amount">
@@ -143,7 +143,7 @@ export default function PayLinkReceiptPage() {
       </section>
 
       <p className="fine">
-        This page trusts nothing but the chain: it calls <code>PayLink.paymentOf(linkId)</code> and checks the amount against the link.{" "}
+        This page reads the payment straight from the chain and checks the amount against the link.{" "}
         <Link href={`/paylinks/${linkId}`}>Back to the link</Link> · <Link href="/paylinks">All links</Link>
       </p>
       <p className="fine">Merchant {link ? short(link.merchant) : ""} · link amount {link ? `${formatPayAmount(link.amount, token.decimals)} ${token.symbol}` : "—"}</p>

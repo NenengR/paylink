@@ -12,7 +12,7 @@ import { CheckIcon } from "@/components/Icons";
 import { useToken } from "@/components/useToken";
 import { useNetwork } from "@/lib/network";
 import { explain } from "@/lib/errors";
-import { expiryLabel, formatPayAmount, linkLabel, linkStatus, LINK_STATUS_LABEL, unpayableReason } from "@/lib/paylink";
+import { expiryLabel, formatPayAmount, linkStatus, LINK_STATUS_LABEL, unpayableReason } from "@/lib/paylink";
 import { short } from "@/lib/order";
 
 type Mode = "gasless" | "standard";
@@ -20,14 +20,14 @@ type Phase = "idle" | "working" | "done" | "error";
 
 const STEPS: Record<Mode, { title: string; who: string }[]> = {
   gasless: [
-    { title: "Sign payment authorization", who: "EIP-3009 · your wallet signs, no gas" },
-    { title: "Relayer submits transaction", who: "payWithAuthorization · the relayer pays gas" },
-    { title: "Confirmed on chain", who: "The Paid event is your receipt" },
+    { title: "Sign payment authorization", who: "Your wallet signs. No gas needed." },
+    { title: "Relayer submits transaction", who: "A relayer sends it to the chain for you." },
+    { title: "Confirmed on chain", who: "The payment is recorded on chain." },
   ],
   standard: [
-    { title: "Approve tUSD8", who: "approve(PayLink, exact amount) · you pay gas" },
-    { title: "Pay link", who: "PayLink.pay(linkId, amount) · you pay gas" },
-    { title: "Confirmed on chain", who: "The Paid event is your receipt" },
+    { title: "Approve tUSD8", who: "You approve the exact amount, never more." },
+    { title: "Pay link", who: "You pay the link from your wallet." },
+    { title: "Confirmed on chain", who: "The payment is recorded on chain." },
   ],
 };
 
@@ -217,12 +217,13 @@ export default function PayLinkPayPage() {
     return mode === "gasless" ? `Sign & pay ${formatPayAmount(amount, token.decimals)} ${token.symbol}` : `Approve & pay ${formatPayAmount(amount, token.decimals)} ${token.symbol}`;
   })();
   const ctaDisabled = !onChain || !paylinkAddress || busy || Boolean(blockedReason) || phase === "done" || !enoughBalance;
+  // A link that is already paid shows every step done, never "Waiting".
+  const shownStep = status === "paid" ? 3 : step;
 
   return (
     <main className="shell">
       <div className="page-head">
         <div>
-          <p className="eyebrow">PayLink · {linkLabel(linkId as Hex)}</p>
           <h1>{link ? link.title || "Payment link" : "Payment link"}</h1>
           <p className="lede">Pay this link once, in full, in {token.symbol}. The money goes straight to the merchant.</p>
         </div>
@@ -275,14 +276,14 @@ export default function PayLinkPayPage() {
               </dl>
               {canCancel && (
                 <button type="button" className="btn secondary small" onClick={() => void onCancel()}>
-                  Cancel this link
+                  Cancel link
                 </button>
               )}
             </>
           )}
         </section>
 
-        <section className="card stack" aria-label="Payment" style={{ flex: "1.3 1 420px" }}>
+        <section className="card action stack" aria-label="Payment" style={{ flex: "1.3 1 420px" }}>
           <div className="modes" role="radiogroup" aria-label="Payment mode">
             {(
               [
@@ -310,8 +311,8 @@ export default function PayLinkPayPage() {
 
           <ol className="steps">
             {STEPS[mode].map((s, i) => {
-              const done = step > i;
-              const active = busy && step === i;
+              const done = shownStep > i;
+              const active = busy && shownStep === i;
               return (
                 <li key={s.title} className={`step ${done ? "done" : active ? "active" : ""}`}>
                   <div className="step-dot">{done ? <CheckIcon /> : i + 1}</div>
@@ -328,7 +329,7 @@ export default function PayLinkPayPage() {
           </ol>
 
           {blockedReason && phase !== "done" && (
-            <div className="notice warn" role="status">
+            <div className={`notice ${status === "paid" ? "good" : "warn"}`} role="status">
               <strong>{LINK_STATUS_LABEL[status]}</strong>
               <span>{blockedReason}</span>
             </div>

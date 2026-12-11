@@ -7,6 +7,7 @@ import { useState } from "react";
 import { formatUnits, getAbiItem, isAddress, parseEventLogs, type Hash, type Hex, type PublicClient } from "viem";
 import { useAccount, useConfig, usePublicClient } from "wagmi";
 import { simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
+import { CheckIcon } from "@/components/Icons";
 import { useToken } from "@/components/useToken";
 import { useNetwork } from "@/lib/network";
 import { explain } from "@/lib/errors";
@@ -199,12 +200,22 @@ export default function PayLinksPage() {
     <main className="shell">
       <div className="page-head">
         <div>
-          <p className="eyebrow">PayLink · tUSD8 on Aevum</p>
-          <h1>Payment links for sellers</h1>
+          <h1>Get paid in stablecoins with a payment link.</h1>
           <p className="lede">
-            Make a link with a fixed price in {token.symbol}. A buyer pays it once, in full, and the money goes straight to the merchant. No
-            account, no price haggling after the link is made.
+            Create a link for an exact amount in {token.symbol}. Your customer pays it once, in full, and the money lands straight in your
+            wallet. Every payment leaves an on-chain receipt you can verify.
           </p>
+          <ul className="trust">
+            <li className="trust-item">
+              <CheckIcon /> Exact amount, enforced on chain
+            </li>
+            <li className="trust-item">
+              <CheckIcon /> No gas for your customer with gasless pay
+            </li>
+            <li className="trust-item">
+              <CheckIcon /> A verifiable receipt for every payment
+            </li>
+          </ul>
         </div>
         {isConnected && rows.length > 0 && (
           <div className="score" aria-live="polite">
@@ -224,9 +235,9 @@ export default function PayLinksPage() {
         </div>
       ) : (
         <div className="row">
-          <section className="card stack" aria-label="Create a payment link" style={{ flex: "1 1 340px" }}>
+          <section className="card action stack" aria-label="Create a payment link" style={{ flex: "1 1 340px" }}>
             <div>
-              <h2>Create a payment link</h2>
+              <h2>Create payment link</h2>
               <p className="sub">The price is fixed on chain. A buyer who pays a different amount is rejected.</p>
             </div>
             <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
@@ -235,12 +246,12 @@ export default function PayLinksPage() {
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
               Amount ({token.symbol})
-              <input className="field" value={amountText} inputMode="decimal" placeholder="5.00" onChange={(e) => setAmountText(e.target.value)} />
+              <input className="field mono" value={amountText} inputMode="decimal" placeholder="5.00" onChange={(e) => setAmountText(e.target.value)} />
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
               Merchant address
               <input
-                className="field"
+                className="field mono"
                 value={merchant}
                 placeholder={address ?? "0x… (defaults to your wallet)"}
                 onChange={(e) => setMerchant(e.target.value)}
@@ -249,12 +260,7 @@ export default function PayLinksPage() {
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
               Expiry
-              <select
-                className="field"
-                value={expiryId}
-                onChange={(e) => setExpiryId(e.target.value)}
-                style={{ background: "var(--bg)" }}
-              >
+              <select className="field" value={expiryId} onChange={(e) => setExpiryId(e.target.value)}>
                 {EXPIRY_OPTIONS.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.label}
@@ -314,7 +320,7 @@ export default function PayLinksPage() {
               </p>
             )}
             {rows.length > 0 && (
-              <div className="table-wrap">
+              <div className="table-wrap links-table">
                 <table className="data">
                   <thead>
                     <tr>
@@ -348,7 +354,7 @@ export default function PayLinksPage() {
                           <td>{expiryLabel(r.expiresAt)}</td>
                           <td style={{ display: "flex", gap: 14 }}>
                             <Link href={`/paylinks/${r.linkId}`}>Pay</Link>
-                            {status === "paid" && <Link href={`/paylinks/${r.linkId}/receipt?chain=${appChain.id}`}>Receipt</Link>}
+                            {status === "paid" && <Link href={`/paylinks/${r.linkId}/receipt?chain=${appChain.id}`}>View receipt</Link>}
                             {canCancel && (
                               <button
                                 type="button"
@@ -356,7 +362,7 @@ export default function PayLinksPage() {
                                 disabled={cancelling === r.linkId}
                                 onClick={() => void onCancel(r.linkId)}
                               >
-                                {cancelling === r.linkId ? "Cancelling…" : "Cancel"}
+                                {cancelling === r.linkId ? "Cancelling…" : "Cancel link"}
                               </button>
                             )}
                           </td>
@@ -367,9 +373,81 @@ export default function PayLinksPage() {
                 </table>
               </div>
             )}
+            {rows.length > 0 && (
+              <div className="link-cards">
+                {rows.map((r) => {
+                  const status = linkStatus(r, { payer: r.payer, paidAt: r.paidAt, amount: r.paidAmount });
+                  const canCancel =
+                    status === "open" && address && (r.creator.toLowerCase() === address.toLowerCase() || r.merchant.toLowerCase() === address.toLowerCase());
+                  return (
+                    <article className="link-card" key={r.linkId}>
+                      <div className="link-card-top">
+                        <span className="link-card-title">{r.title || "Payment link"}</span>
+                        <span className="link-card-amount">
+                          {formatUnits(r.amount, token.decimals)} {token.symbol}
+                        </span>
+                      </div>
+                      <div className="link-card-meta">
+                        <Link href={`/paylinks/${r.linkId}`} className="mono">
+                          {linkLabel(r.linkId)}
+                        </Link>{" "}
+                        · {expiryLabel(r.expiresAt)}
+                      </div>
+                      <div className="link-card-actions">
+                        <span className={`status-pill ${status === "paid" ? "good" : status === "open" ? "warn" : ""}`}>
+                          {LINK_STATUS_LABEL[status]}
+                        </span>
+                        <Link href={`/paylinks/${r.linkId}`}>Pay</Link>
+                        {status === "paid" && <Link href={`/paylinks/${r.linkId}/receipt?chain=${appChain.id}`}>View receipt</Link>}
+                        {canCancel && (
+                          <button
+                            type="button"
+                            className="btn small ghost"
+                            disabled={cancelling === r.linkId}
+                            onClick={() => void onCancel(r.linkId)}
+                          >
+                            {cancelling === r.linkId ? "Cancelling…" : "Cancel link"}
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </section>
         </div>
       )}
+
+      <section className="how" aria-label="How it works">
+        <div className="how-step">
+          <span className="how-num" aria-hidden="true">
+            1
+          </span>
+          <div>
+            <h3>Create a link with a fixed price</h3>
+            <p>The amount is locked on chain. No account, no invoice software.</p>
+          </div>
+        </div>
+        <div className="how-step">
+          <span className="how-num" aria-hidden="true">
+            2
+          </span>
+          <div>
+            <h3>Share it with your customer</h3>
+            <p>Send the link anywhere: chat, email, or a QR code.</p>
+          </div>
+        </div>
+        <div className="how-step">
+          <span className="how-num" aria-hidden="true">
+            3
+          </span>
+          <div>
+            <h3>Get paid, with a receipt</h3>
+            <p>The money goes straight to the merchant wallet, and the payment is recorded on chain.</p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
