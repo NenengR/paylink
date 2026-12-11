@@ -72,6 +72,11 @@ p { margin: 0; }
 /* ---------- layout ---------- */
 .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 main.shell { padding-top: 48px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 32px; }
+/* Hidden on desktop; the mobile footer carries Docs and GitHub there.
+   This base rule must stay BEFORE the mobile media query below, or it
+   would override the query's display:block at the same specificity. */
+.site-footer { display: none; }
+
 @media (max-width: 640px) {
   .shell { padding: 0 16px; }
   main.shell { padding-top: 28px; }
@@ -104,7 +109,7 @@ main.shell { padding-top: 48px; padding-bottom: 72px; display: flex; flex-direct
   .nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .nav::-webkit-scrollbar { display: none; }
   .nav a { padding: 8px 10px; }
-  .nav-docs { display: none; }
+  .nav a.nav-docs { display: none; }
   .gh-link { display: none; }
   /* RainbowKit renders its own 40px button; raise it to a 44px tap target. */
   .topbar-end [data-testid="rk-connect-button"],
@@ -123,9 +128,6 @@ main.shell { padding-top: 48px; padding-bottom: 72px; display: flex; flex-direct
   .link-card-actions a:first-of-type { background: var(--accent); border-color: var(--accent); color: #fff; }
   .link-card-meta a { display: inline-flex; align-items: center; min-height: 44px; }
 }
-
-/* Hidden on desktop; the mobile footer carries Docs and GitHub there. */
-.site-footer { display: none; }
 
 .banner { border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); color: #93370d; }
 .banner .shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
