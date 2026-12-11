@@ -96,12 +96,36 @@ main.shell { padding-top: 48px; padding-bottom: 72px; display: flex; flex-direct
 .gh-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--text-muted); text-decoration: none; font-weight: 500; background: var(--surface); }
 .gh-link:hover { color: var(--text); background: var(--surface-2); }
 @media (max-width: 640px) {
-  .topbar .shell { gap: 8px 16px; }
-  .nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  /* Header collapses to two rows: brand + wallet on row 1, nav on row 2.
+     Docs and GitHub move to the mobile-only footer below. */
+  .topbar .shell { gap: 8px 16px; padding-top: 8px; padding-bottom: 8px; }
+  .brand { order: 1; }
+  .topbar-end { order: 2; margin-left: auto; }
+  .nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .nav::-webkit-scrollbar { display: none; }
-  .gh-link span { display: none; }
-  .gh-link { padding: 8px 10px; }
+  .nav a { padding: 8px 10px; }
+  .nav-docs { display: none; }
+  .gh-link { display: none; }
+  /* RainbowKit renders its own 40px button; raise it to a 44px tap target. */
+  .topbar-end [data-testid="rk-connect-button"],
+  .topbar-end [data-testid="rk-account-button"],
+  .topbar-end [data-testid="rk-chain-button"] { min-height: 44px; }
+  /* Mobile-only footer: the header links that do not fit on one nav row. */
+  .site-footer { display: block; border-top: 1px solid var(--line); background: var(--bg-bar); }
+  .site-footer .shell { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 8px; padding-bottom: 8px; }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: none; font-weight: 500; }
+  /* Link-card actions as real tap targets instead of bare text links. */
+  .link-card-actions a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px;
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface);
+    text-decoration: none; font-weight: 600; color: var(--text);
+  }
+  .link-card-actions a:first-of-type { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .link-card-meta a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* Hidden on desktop; the mobile footer carries Docs and GitHub there. */
+.site-footer { display: none; }
 
 .banner { border-bottom: 1px solid var(--warn-line); background: var(--warn-bg); color: #93370d; }
 .banner .shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }

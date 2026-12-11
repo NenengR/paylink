@@ -36,7 +36,12 @@ export function Header() {
             {links.map((l) => {
               const active = pathname.startsWith(l.href);
               return (
-                <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={l.href === "/docs" ? "nav-docs" : undefined}
+                >
                   {l.label}
                 </Link>
               );

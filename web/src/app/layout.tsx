@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Public_Sans, Source_Serif_4 } from "next/font/google";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Header } from "@/components/Header";
+import { repoUrl } from "@/lib/env";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -24,6 +26,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <Header />
           {children}
+          <footer className="site-footer">
+            <div className="shell">
+              <Link href="/docs">Docs</Link>
+              <a href={repoUrl} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            </div>
+          </footer>
         </Providers>
       </body>
     </html>
