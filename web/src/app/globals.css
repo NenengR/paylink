@@ -145,6 +145,7 @@ input.field {
 .chip.warn { background: var(--warn-chip); color: var(--warn); }
 .chip.bad { background: var(--bad-chip); color: var(--bad); }
 .chip.idle { background: var(--surface-2); color: var(--text-faint); }
+.chip.info { background: var(--surface-2); color: var(--text-muted); font-size: 14px; font-style: italic; font-weight: 600; }
 .check-body { flex: 1 1 auto; min-width: 0; }
 .check-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .check-title { font-weight: 600; }

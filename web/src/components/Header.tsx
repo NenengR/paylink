@@ -9,7 +9,7 @@ import { GitHubIcon } from "./Icons";
 import { useNetwork } from "@/lib/network";
 
 const links = [
-  { href: "/", label: "Setup" },
+  { href: "/setup", label: "Setup" },
   { href: "/paylinks", label: "PayLink" },
   { href: "/checkout", label: "Checkout" },
   { href: "/activity", label: "Activity" },
@@ -26,13 +26,13 @@ export function Header() {
     <>
       <header className="topbar">
         <div className="shell">
-          <Link href="/" className="brand">
+          <Link href="/paylinks" className="brand">
             <span className="brand-mark" aria-hidden="true" />
             <span className="brand-name">PayLink</span>
           </Link>
           <nav className="nav" aria-label="Main">
             {links.map((l) => {
-              const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+              const active = pathname.startsWith(l.href);
               return (
                 <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
                   {l.label}

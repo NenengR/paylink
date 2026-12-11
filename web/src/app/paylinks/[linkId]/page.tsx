@@ -338,7 +338,7 @@ export default function PayLinkPayPage() {
             <div className="notice warn" role="status">
               <strong>Not enough {token.symbol}</strong>
               <span>
-                This link needs {formatPayAmount(amount, token.decimals)} {token.symbol}. See the <Link href="/">Setup</Link> page for how to get
+                This link needs {formatPayAmount(amount, token.decimals)} {token.symbol}. See the <Link href="/setup">Setup</Link> page for how to get
                 test tokens.
               </span>
             </div>
